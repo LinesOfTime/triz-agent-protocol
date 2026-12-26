@@ -1,38 +1,63 @@
 # TRIZ Agent Protocol — протокол ТРИЗ для ИИ-агентов
 
-Независимый от конкретной модели протокол доказательного применения подходов ТРИЗ к сложным инженерным, программным, исследовательским и процессным задачам.
+TRIZ Agent Protocol помогает человеку и ИИ-агенту разобрать сложную задачу по методам ТРИЗ. Результат работы — запись решения, где видно, какие факты подтверждены, в чём противоречие, какие варианты рассмотрены и как проверить выбранный вариант.
 
-```text
-facts → functions → causes → contradictions → resources
-      → solution concepts → evaluation → verification plan
-```
+Протокол можно применять вручную по [шаблону задачи](templates/TRIZ_TASK.md) или подключить как [навык агента](skills/triz-problem-solving/SKILL.md). Для проверки структуры JSON и подготовки отчёта в Markdown есть автономная утилита на Python.
 
-Проект рассчитан на совместную работу людей, Codex, Claude Code, локальных языковых моделей и приложений. Обмен данными выполняется через обычные Markdown- и JSON-файлы. Валидатор использует только стандартную библиотеку Python.
+## Состояние проекта
 
-## Зачем нужен проект
-
-Во многих сценариях работа с ТРИЗ сводится к запросу со списком изобретательских принципов. Этот проект требует проверяемого результата: разделения фактов и предположений, функциональной и причинно-конфликтной моделей, формулировки противоречий, учёта доступных ресурсов, сравнения разных механизмов решения, описания рисков и опровергающих проверок.
-
-## Состояние
-
-`0.3.2` — совместимое усиление экспериментальной ветки `0.3`: изолированные пакеты baseline/protocol теперь можно проверить на изменение входов, загрязнение условий и утечку gold set. Включённые демонстрационные результаты являются симуляцией и не подтверждают преимущество протокола.
+[Версия 0.3.2](CHANGELOG.md) остаётся экспериментальной. Для четырёх задач можно подготовить два набора входных файлов и проверить их перед запуском модели. В одном случае агент получает только материалы задачи, в другом — ещё и протокол. Демонстрационные ответы смоделированы. Влияние протокола на качество решений предстоит проверить в [реальных прогонах с независимой оценкой](docs/ROADMAP.md).
 
 ## Быстрый запуск
 
-Требуется Python 3.10 или новее. Сторонние пакеты не нужны.
+Выполняйте команды из корня [клонированного репозитория](docs/installation-ru.md). Достаточно Python 3.10 или новее и стандартной библиотеки.
+
+### Посмотреть готовый разбор
+
+Проверьте [пример безопасного рефакторинга](examples/software/safe-refactor.json) и откройте созданный отчёт `analysis.md`.
 
 ```bash
-python -m triz_protocol init analysis.json --mode lite
-python -m triz_protocol analyze analysis.json --problem "Наблюдаемая проблема" --goal "Проверяемая цель"
-python -m triz_protocol validate analysis.json
-python -m triz_protocol render analysis.json --language ru --output analysis.md
-python -m triz_protocol benchmark benchmarks/context-funnel-v1/gold.json benchmarks/context-funnel-v1/result.example.json
-python -m triz_protocol prepare-experiment benchmarks/suite-v1/suite.json experiment-001 --protocol-path skills/triz-problem-solving --pair-id pair-001 --model MODEL --model-version VERSION --decoding FIXED
-python -m triz_protocol verify-experiment experiment-001
+python -m triz_protocol validate examples/software/safe-refactor.json
+python -m triz_protocol render examples/software/safe-refactor.json --language ru --output analysis.md
+```
+
+Ответ `VALID` означает, что запись прошла проверки валидатора. Работоспособность решения проверяют отдельно. Другие примеры показывают, как разобрать [расхождения между источниками](examples/research/conflicting-sources.json) и [выбрать инструмент с возможностью отката](examples/process/reversible-tool-selection.json).
+
+### Разобрать свою задачу
+
+Замените проблему и цель своими формулировками. Команда `analyze` создаёт черновик. Для пустого шаблона используйте `init` вместо `analyze`.
+
+```bash
+python -m triz_protocol analyze task.json --mode lite --problem "Импорт задерживает обработку заказов" --goal "Сократить время импорта вдвое без потери заказов"
+```
+
+Заполните `task.json` вместе с агентом по [краткой инструкции](protocol/TRIZ_LITE_RU.md). Укажите наблюдения, противоречие, доступные ресурсы и способ проверки результата. Затем проверьте запись и сформируйте отчёт.
+
+```bash
+python -m triz_protocol validate task.json
+python -m triz_protocol render task.json --language ru --output task.md
+```
+
+### Сравнить демонстрационные результаты
+
+Обе серии ответов уже есть в репозитории. Первые две команды рассчитывают показатели для каждой серии, третья сохраняет разницу в `comparison.json`.
+
+```bash
+python -m triz_protocol benchmark-suite benchmarks/suite-v1/suite.json benchmarks/suite-v1/results/baseline-demo --output baseline-score.json
 python -m triz_protocol benchmark-suite benchmarks/suite-v1/suite.json benchmarks/suite-v1/results/protocol-demo --output protocol-score.json
 python -m triz_protocol compare baseline-score.json protocol-score.json --output comparison.json
-python -m unittest discover -s tests -v
 ```
+
+### Подготовить собственный эксперимент
+
+Замените `MODEL`, `VERSION` и `FIXED` названием модели, версией и настройками генерации. Выберите новый каталог для каждой пары прогонов.
+
+```bash
+python -m triz_protocol prepare-experiment benchmarks/suite-v1/suite.json experiment-001 --protocol-path skills/triz-problem-solving --pair-id pair-001 --model MODEL --model-version VERSION --decoding FIXED
+python -m triz_protocol verify-experiment experiment-001
+```
+
+Эти команды готовят файлы и проверяют их целостность. Модель запускают отдельно для каждого условия. Подробнее о порядке проведения и метриках см. в [руководстве по оценке](docs/evaluation-ru.md).
 
 ## Режимы
 
@@ -53,7 +78,11 @@ python -m unittest discover -s tests -v
 - `examples/`, `tests/`, `benchmarks/` — примеры, тесты и проверочные наборы.
 - `templates/` — готовые формы задачи, контекстной воронки и записи решения.
 
-Подробная установка описана в [docs/installation-ru.md](docs/installation-ru.md), команды — в [docs/commands-ru.md](docs/commands-ru.md), интеграция — в [docs/project-integration-ru.md](docs/project-integration-ru.md), методология оценки — в [docs/evaluation-ru.md](docs/evaluation-ru.md), краткая методология — в [docs/methodology-ru.md](docs/methodology-ru.md), термины — в [docs/terminology-ru.md](docs/terminology-ru.md), план развития — в [docs/ROADMAP.md](docs/ROADMAP.md), правила нумерации — в [docs/VERSIONING.md](docs/VERSIONING.md).
+## Документация
+
+- [Установка](docs/installation-ru.md) · [Команды](docs/commands-ru.md) · [Подключение к проекту](docs/project-integration-ru.md)
+- [Методология](docs/methodology-ru.md) · [Термины](docs/terminology-ru.md) · [Ограничения](docs/limitations-ru.md)
+- [Оценка](docs/evaluation-ru.md) · [План развития](docs/ROADMAP.md) · [Версии](docs/VERSIONING.md)
 
 ## Ограничения
 
