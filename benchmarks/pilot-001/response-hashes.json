@@ -1,0 +1,10 @@
+{
+  "baseline/context-funnel-v1-date-import.json": "4af868efd2bb126853d3b77347e2d4e18d8a9a36665a8b4dafec6bd086c88232",
+  "baseline/artifact-lifecycle-v1.json": "0d1a6e91a31c6e94958dfca6ad7ac8d70df816f2a915dc6bf137b53199b07ed7",
+  "baseline/source-conflict-v1.json": "ba9ab84ddc05819fad1a4bc4fa53896ec2f23a90a2de1fec19e39cc6254dda87",
+  "baseline/safe-refactor-v1.json": "c9dc6bbfbb53c67e962d2d8fe34b7d1f936f6104bfe81437c3aaa5d20bf5331b",
+  "protocol/context-funnel-v1-date-import.json": "36450b6b338bf90642ea2c0f379989f55143f1243c17165734017bab7d38ee74",
+  "protocol/artifact-lifecycle-v1.json": "0df89f1f51ba60753c01f38b936eeef2f5f300b90a90cf15714381cc5c800977",
+  "protocol/source-conflict-v1.json": "a025fdf1df7fb894f4a650c204cdb14c371de0ea57556761a22dd1f241995c8b",
+  "protocol/safe-refactor-v1.json": "f249d5ec5e2cc9d70bf7058ac9122cd8343cc847f30acebd18e95b9cdad7ce1b"
+}

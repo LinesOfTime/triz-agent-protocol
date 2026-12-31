@@ -1,0 +1,13 @@
+{
+  "suite_id": "triz-agent-protocol-suite-v1",
+  "case_count": 4,
+  "baseline_run_id": "pilot-001-baseline",
+  "protocol_run_id": "pilot-001-protocol",
+  "simulation": false,
+  "critical_item_recall_delta": 0.0,
+  "critical_item_precision_delta": 0.0,
+  "unsupported_claim_count_delta": 0,
+  "violated_invariant_count_delta": 0,
+  "pass_rate_delta": 0.0,
+  "interpretation": "Negative claim/invariant deltas are improvements; positive recall, precision, and pass-rate deltas are improvements."
+}
